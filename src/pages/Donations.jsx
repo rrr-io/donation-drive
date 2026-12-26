@@ -4,7 +4,7 @@ import { formatMoney } from '../lib/format.js'
 import { filterDonations, sum } from '../lib/ledger.js'
 import { Link } from '../lib/router.jsx'
 
-const NONE = { driveId: '', search: '', from: '', to: '' }
+const NONE = { driveId: '', from: '', to: '' }
 const PAGE = 25
 
 export default function Donations({ data, initialDrive }) {
@@ -19,20 +19,22 @@ export default function Donations({ data, initialDrive }) {
   return (
     <>
       <section className="page-head">
-        <h1>Verified donations</h1>
-        <p className="lead">Still waiting for yours? <Link to="/track">Check its status</Link>.</p>
+        <h1>All verified donations</h1>
+        <p className="lead">The full public list behind the totals, so anyone can check them. Looking for your own? <Link to="/track">Track it by number</Link>.</p>
       </section>
-      <div className="filters">
-        <label>Tracking number<input type="search" value={filters.search} onChange={set('search')} placeholder="EN-123456789" /></label>
-        <label>Drive
-          <select value={filters.driveId} onChange={set('driveId')}>
-            <option value="">All drives</option>
-            {drives.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-          </select>
-        </label>
-        <label>From<input type="date" value={filters.from} max={filters.to || undefined} onChange={set('from')} /></label>
-        <label>To<input type="date" value={filters.to} min={filters.from || undefined} onChange={set('to')} /></label>
-      </div>
+      <details className="filter-box" open={!!initialDrive}>
+        <summary>Filter by drive or date</summary>
+        <div className="filters">
+          <label>Drive
+            <select value={filters.driveId} onChange={set('driveId')}>
+              <option value="">All drives</option>
+              {drives.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </select>
+          </label>
+          <label>From<input type="date" data-empty={!filters.from} value={filters.from} max={filters.to || undefined} onChange={set('from')} /></label>
+          <label>To<input type="date" data-empty={!filters.to} value={filters.to} min={filters.from || undefined} onChange={set('to')} /></label>
+        </div>
+      </details>
       <p className="result" role="status">
         <strong>{rows.length} {rows.length === 1 ? 'donation' : 'donations'}, {formatMoney(sum(rows), settings.currency)}</strong>
         {filtered && <button className="link" onClick={() => setFilters(NONE)}>Clear filters</button>}

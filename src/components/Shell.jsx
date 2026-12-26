@@ -27,7 +27,7 @@ export function Header({ settings, path }) {
 export default function Shell({ settings, path, children }) {
   return (
     <>
-      {isDemo && <p className="demo">Demo with sample data. Nothing you enter is saved.</p>}
+      {isDemo && <p className="demo">Demo: sample data, nothing is saved.</p>}
       {settings.announcement && <p className="announcement">{settings.announcement}</p>}
       <Header settings={settings} path={path} />
       <main className="wrap">{children}</main>

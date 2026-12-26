@@ -12,12 +12,10 @@ const rows = [
 
 describe('ledger', () => {
   it('adds money without rounding drift', () => expect(sum(rows)).toBe(0.3))
-  it('filters by drive, number and date range', () => {
+  it('filters by drive and date range', () => {
     const ids = (f) => filterDonations(rows, f).map((r) => r.driveId).join('')
     expect(ids({})).toBe('ab')
     expect(ids({ driveId: 'b' })).toBe('b')
-    expect(ids({ search: 'en-1234' })).toBe('a')
-    expect(ids({ search: 'hello' })).toBe('')
     expect(ids({ from: '2026-12-10', to: '2026-12-10' })).toBe('a')
     expect(ids({ from: '2026-12-11' })).toBe('b')
   })

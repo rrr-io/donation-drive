@@ -92,11 +92,24 @@ input:not([type=color]):not([type=file]), select, textarea {
 }
 [aria-invalid=true] { border-color: #a3172e !important; }
 textarea { display: block; resize: vertical; }
+select, input[type=date] { -webkit-appearance: none; appearance: none; height: 2.75rem; min-width: 0; max-width: 100%; }
+select {
+  padding-right: 2.25rem !important; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23777' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 0.85rem center !important;
+}
+input[type=date]::-webkit-date-and-time-value { text-align: left; }
+/* iPhones show an empty date field as a blank box. */
+@supports (-webkit-touch-callout: none) {
+  input[type=date][data-empty=true]::before { content: "Any date"; color: var(--muted); }
+}
 .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.9rem; align-items: end; margin-bottom: 1.25rem; }
 .filters label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.3rem; font-weight: 500; font-size: 0.9375rem; }
+.filter-box { border-block: 1px solid var(--line); margin-bottom: 1.25rem; }
+.filter-box summary { font-size: 1rem; }
 .result { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-bottom: 0.5rem; }
 .result strong { font-weight: 600; }
-.ledger { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ledger { width: 100%; border-collapse: collapse; }
 .ledger th { text-align: left; font-weight: 500; color: var(--muted); font-size: 0.9375rem; }
 .ledger th.num { text-align: right; }
 .ledger th, .ledger td { padding: 0.6rem 0.75rem 0.6rem 0; border-bottom: 1px solid var(--line); }
@@ -180,10 +193,10 @@ dd { margin: 0; text-align: right; font-weight: 500; overflow-wrap: anywhere; mi
 .appearance { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
 .appearance details { border-bottom: 1px solid var(--line); }
 .appearance details[open] { padding-bottom: 1.5rem; }
-.appearance summary { padding: 0.9rem 0; font-weight: 600; font-size: 1.0625rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-.appearance summary::-webkit-details-marker { display: none; }
-.appearance summary::after { content: ""; width: 0.5rem; height: 0.5rem; margin-right: 0.4rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.appearance details[open] > summary::after { transform: rotate(-135deg); }
+summary { padding: 0.9rem 0; font-weight: 600; font-size: 1.0625rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; width: 0.5rem; height: 0.5rem; margin-right: 0.4rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+details[open] > summary::after { transform: rotate(-135deg); }
 .appearance aside { position: sticky; top: 1rem; }
 .appearance aside .actions { margin-top: 1rem; }
 .colors { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0 1rem; }
