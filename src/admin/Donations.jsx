@@ -4,7 +4,7 @@ import { formatDate, formatDateTime, formatMoney } from '../lib/format.js'
 import { Field, Notice, Status } from '../components/ui.jsx'
 
 const VIEWS = { pending: 'Pending', verified: 'Verified', rejected: 'Rejected', all: 'All' }
-const EXPORT = ['tracking', 'submittedAt', 'donorName', 'email', 'driveName', 'declaredAmount', 'reference', 'status', 'verifiedAmount', 'adminNote', 'reviewedBy', 'reviewedAt']
+const EXPORT = ['tracking', 'submittedAt', 'donorName', 'email', 'driveName', 'declaredAmount', 'channel', 'reference', 'status', 'verifiedAmount', 'adminNote', 'reviewedBy', 'reviewedAt']
 
 function Review({ donation: d, all, drives, currency, call, onSaved }) {
   const [image, setImage] = useState(null)
@@ -44,9 +44,10 @@ function Review({ donation: d, all, drives, currency, call, onSaved }) {
       <div className="review-form">
         <dl>
           <div><dt>Declared</dt><dd>{formatMoney(d.declaredAmount, currency)}</dd></div>
+          <div><dt>Channel</dt><dd>{d.channel}</dd></div>
           <div><dt>Reference</dt><dd>{d.reference}</dd></div>
           <div><dt>Donor</dt><dd>{d.donorName}</dd></div>
-          {d.email && <div><dt>Email</dt><dd>{d.email}</dd></div>}
+          <div><dt>Email</dt><dd>{d.email}</dd></div>
           <div><dt>Sent</dt><dd>{formatDateTime(d.submittedAt)}</dd></div>
           {d.reviewedBy && <div><dt>Reviewed</dt><dd>{d.reviewedBy}, {formatDateTime(d.reviewedAt)}</dd></div>}
         </dl>

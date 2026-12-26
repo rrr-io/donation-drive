@@ -80,5 +80,5 @@ If a later change needs a new permission in `appsscript.json`, run `setup` again
 - **Donations** is the only copy of each donation. Each drive also gets its own tab, a live filtered view: read it, don't type in it.
 - The spreadsheet and both Drive folders must stay private. The script publishes only tracking number, date, drive and verified amount.
 - Every review and change is listed in the **Log** tab with who made it.
-- A free Google account sends about 100 emails a day and holds 15 GB. When emails run out, donations still work and the tracking number is shown on screen.
+- A free Google account sends about 100 emails a day and holds 15 GB. Every donation sends a confirmation and every review a result; the last 30 of the day are kept for confirmations. When emails run out, donations still work and the tracking number is shown on screen.
 - The site accepts 200 donations an hour (`LIMITS` in `apps-script/Config.js`).

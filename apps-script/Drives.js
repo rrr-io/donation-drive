@@ -70,7 +70,7 @@ function syncDriveTab(drive) {
     sheet = ss.insertSheet(freeTabName(ss, drive.name));
     sheet.getRange(1, 1, 1, columns.length).setValues([columns]).setFontWeight('bold');
     sheet.setFrozenRows(1);
-    sheet.getRange(2, 1).setFormula('=IFERROR(FILTER(Donations!A2:O,Donations!E2:E="' + drive.id + '"),"")');
+    sheet.getRange(2, 1).setFormula('=IFERROR(FILTER(Donations!A2:' + String.fromCharCode(64 + columns.length) + ',Donations!E2:E="' + drive.id + '"),"")');
   } else if (sheet.getName() !== tabName(drive.name)) {
     sheet.setName(freeTabName(ss, drive.name));
   }

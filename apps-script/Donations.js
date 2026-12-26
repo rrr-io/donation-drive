@@ -10,14 +10,16 @@ function donate(data) {
     email: text(data.email, 200).toLowerCase(),
     driveId: text(data.driveId, 60),
     declaredAmount: money(data.amount),
+    channel: text(data.channel, 60),
     reference: text(data.reference, 80),
     status: STATUS.PENDING,
     verifiedAmount: '', adminNote: '', reviewedBy: '', reviewedAt: '',
     requestId: requestId
   };
   if (!row.donorName) throw new AppError('INVALID', 'Enter your name.');
-  if (row.email && !isEmail(row.email)) throw new AppError('INVALID', 'Check your email address.');
+  if (!isEmail(row.email)) throw new AppError('INVALID', 'Enter a valid email address.');
   if (row.declaredAmount === null) throw new AppError('INVALID', 'Enter the amount you sent.');
+  if (!row.channel) throw new AppError('INVALID', 'Choose how you sent the payment.');
   if (!row.reference) throw new AppError('INVALID', 'Enter the payment reference number.');
 
   /* Check before the upload, then again under the lock. */
@@ -38,8 +40,8 @@ function donate(data) {
   } finally {
     if (!saved) DriveApp.getFileById(row.screenshotId).setTrashed(true);
   }
-  if (!result.repeated) mailReceived(row);
-  return { tracking: result.tracking };
+  /* `emailed` is left out for a retry: the first request already dealt with the email. */
+  return result.repeated ? { tracking: result.tracking } : { tracking: result.tracking, emailed: mailReceived(row) };
 }
 
 /* Returns the earlier donation if this is a retry of the same request. */

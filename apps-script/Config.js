@@ -1,7 +1,7 @@
 /* Shared constants. Apps Script loads every file into one global scope. */
 
 var TABLES = {
-  Donations: ['tracking', 'submittedAt', 'donorName', 'email', 'driveId', 'driveName', 'declaredAmount', 'reference',
+  Donations: ['tracking', 'submittedAt', 'donorName', 'email', 'driveId', 'driveName', 'declaredAmount', 'channel', 'reference',
     'screenshotId', 'status', 'verifiedAmount', 'adminNote', 'reviewedBy', 'reviewedAt', 'requestId'],
   Drives: ['id', 'name', 'description', 'goal', 'state', 'payments', 'createdAt', 'tabId'],
   Settings: ['key', 'value'],
@@ -18,6 +18,8 @@ var LIMITS = {
   imageBytes: 2 * 1024 * 1024,
   amount: 10000000,
   submissionsPerHour: 200,
+  /* When only this many emails are left today, they are kept for confirmations of new donations. */
+  emailsForConfirmations: 30,
   publicCacheSeconds: 120
 };
 

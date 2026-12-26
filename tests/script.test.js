@@ -5,7 +5,7 @@ import { startScript } from './fakeGoogle.js'
 const PNG = `data:image/png;base64,${Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 1, 2, 3]).toString('base64')}`
 let s, owner
 const drive = (over = {}) => ({ id: 'comeback-funds', name: 'Comeback Funds', description: '', goal: '', state: 'open', payments: [{ method: 'GCash', details: '0917', qr: '' }], ...over })
-const form = (over = {}) => ({ requestId: randomUUID(), donorName: 'Mina', email: 'mina@example.com', driveId: 'comeback-funds', amount: '5000', reference: 'REF1', screenshot: PNG, website: '', ...over })
+const form = (over = {}) => ({ requestId: randomUUID(), donorName: 'Mina', email: 'mina@example.com', driveId: 'comeback-funds', amount: '5000', channel: 'GCash', reference: 'REF1', screenshot: PNG, website: '', ...over })
 const review = (tracking, over = {}) => s.post('admin.review', { tracking, status: 'verified', verifiedAmount: '500', driveId: 'comeback-funds', adminNote: '', expectedReviewedAt: '', ...over }, owner)
 
 beforeEach(() => {
@@ -37,14 +37,15 @@ describe('donating', () => {
     expect(s.mails.map((m) => m.to)).toEqual(['mina@example.com', 'mina@example.com'])
   })
   it('never publishes private details', () => {
-    const { data } = s.post('donate', form({ donorName: 'Private Person', reference: 'SECRETREF' }))
+    const { data } = s.post('donate', form({ donorName: 'Private Person', reference: 'SECRETREF', channel: 'SECRETBANK' }))
     review(data.tracking, { adminNote: 'hidden note' })
     const out = JSON.stringify([s.get({ action: 'public' }), s.post('track', { tracking: data.tracking })])
-    for (const secret of ['Private Person', 'mina@', 'SECRETREF', 'hidden note', 'owner@', 'image-', '5000']) expect(out).not.toContain(secret)
+    for (const secret of ['Private Person', 'mina@', 'SECRETREF', 'SECRETBANK', 'hidden note', 'owner@', 'image-', '5000']) expect(out).not.toContain(secret)
   })
   it('records a retried request once', () => {
     const f = form()
-    expect(s.post('donate', f).data).toEqual(s.post('donate', f).data)
+    expect(s.post('donate', f).data.tracking).toBe(s.post('donate', f).data.tracking)
+    expect(s.mails).toHaveLength(1)
     expect(s.post('admin.load', {}, owner).data.donations).toHaveLength(1)
   })
   it('stores text that looks like a formula as text', () => {
@@ -53,10 +54,26 @@ describe('donating', () => {
   })
   it.each([
     [{ screenshot: '' }], [{ screenshot: 'data:image/svg+xml;base64,AAAA' }], [{ screenshot: `data:image/png;base64,${Buffer.from('<html>').toString('base64')}` }],
-    [{ amount: '0' }], [{ amount: 'abc' }], [{ reference: ' ' }], [{ donorName: '' }], [{ email: 'a@b.c,d@e.f' }], [{ driveId: 'general-donations' }], [{ driveId: 'nope' }], [{ website: 'bot' }]
+    [{ amount: '0' }], [{ amount: 'abc' }], [{ reference: ' ' }], [{ donorName: '' }], [{ email: 'a@b.c,d@e.f' }], [{ email: '' }], [{ channel: ' ' }], [{ driveId: 'general-donations' }], [{ driveId: 'nope' }], [{ website: 'bot' }]
   ])('refuses %o', (over) => {
     expect(s.post('donate', form(over)).ok).toBe(false)
     expect(s.post('admin.load', {}, owner).data.donations).toHaveLength(0)
+  })
+  it('emails a confirmation of the entry, without text that carries a link', () => {
+    const sent = s.post('donate', form({ donorName: 'Win at evil.example', channel: 'Bank transfer' })).data
+    expect(sent.emailed).toBe(true)
+    const { to, body } = s.mails[0]
+    expect(to).toBe('mina@example.com')
+    for (const part of [sent.tracking, 'Comeback Funds', '₱5000', 'Bank transfer', 'REF1', '/track?number=']) expect(body).toContain(part)
+    expect(body).not.toContain('evil')
+  })
+  it('keeps the last emails of the day for confirmations, and accepts donations without any left', () => {
+    s.clock.quota = 30
+    const { tracking } = s.post('donate', form()).data
+    review(tracking)
+    expect(s.mails).toHaveLength(1)
+    s.clock.quota = 0
+    expect(s.post('donate', form()).data.emailed).toBe(false)
   })
   it('stops a flood of submissions', () => {
     s.context.LIMITS.submissionsPerHour = 2
@@ -123,7 +140,7 @@ describe('drives and appearance', () => {
   it('gives every new drive its own filtered tab', () => {
     s.post('admin.saveDrive', drive({ id: '', name: 'Birthday: ads' }), owner)
     const tab = [...s.books.values()][0].getSheetByName('Drive: Birthday  ads')
-    expect(tab.formulas[0]).toContain('"birthday-ads"')
+    expect(tab.formulas[0]).toBe('=IFERROR(FILTER(Donations!A2:P,Donations!E2:E="birthday-ads"),"")')
   })
   it('refuses unsafe settings', () => {
     const save = (settings) => s.post('admin.saveSettings', { settings }, owner)

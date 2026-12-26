@@ -2,7 +2,7 @@
 import { DEFAULT_SETTINGS } from '../lib/defaults.js'
 
 export function createDemo() {
-  const placeholder = [{ method: 'Example wallet', details: 'Demo only. Your payment details go here.', qr: '' }]
+  const placeholder = ['Example wallet', 'Example bank'].map((method) => ({ method, details: 'Demo only. Your payment details go here.', qr: '' }))
   const state = {
     settings: { ...DEFAULT_SETTINGS },
     drives: [
@@ -22,8 +22,8 @@ export function createDemo() {
     const status = i === 28 || i > 29 ? 'pending' : i === 7 ? 'rejected' : 'verified'
     const date = new Date(Date.now() - (amounts.length - i) * 17 * 3600000).toISOString()
     state.donations.unshift({
-      tracking: `EN-${100200300 + i * 7919 * 13}`, submittedAt: date, donorName: `Sample donor ${i + 1}`, email: '',
-      driveId: ids[i % 5], driveName: names[ids[i % 5]], declaredAmount: amount, reference: `REF${4410 + i * 37}`,
+      tracking: `EN-${100200300 + i * 7919 * 13}`, submittedAt: date, donorName: `Sample donor ${i + 1}`, email: `donor${i + 1}@example.com`,
+      driveId: ids[i % 5], driveName: names[ids[i % 5]], declaredAmount: amount, channel: i % 3 ? 'Example wallet' : 'Example bank', reference: `REF${4410 + i * 37}`,
       screenshotId: '', status, verifiedAmount: status === 'verified' ? amount : '', adminNote: '',
       reviewedBy: status === 'pending' ? '' : 'admin@example.com', reviewedAt: status === 'pending' ? '' : date
     })
@@ -46,7 +46,7 @@ export function createDemo() {
       state.images[tracking] = d.screenshot
       state.donations.unshift({
         tracking, submittedAt: new Date().toISOString(), donorName: d.donorName, email: d.email, driveId: drive.id, driveName: drive.name,
-        declaredAmount: Number(d.amount), reference: d.reference, screenshotId: tracking, status: 'pending', verifiedAmount: '', adminNote: '', reviewedBy: '', reviewedAt: ''
+        declaredAmount: Number(d.amount), channel: d.channel, reference: d.reference, screenshotId: tracking, status: 'pending', verifiedAmount: '', adminNote: '', reviewedBy: '', reviewedAt: ''
       })
       return { tracking }
     },

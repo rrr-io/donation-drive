@@ -1,19 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { post } from '../api/client.js'
+import { isDemo, post } from '../api/client.js'
 import { Link } from '../lib/router.jsx'
 import { formatDate, formatMoney } from '../lib/format.js'
 import { Asset, CopyButton, Field, ImageInput, Notice } from '../components/ui.jsx'
 
-const EMPTY = { donorName: '', email: '', amount: '', reference: '', screenshot: '', website: '' }
+const EMPTY = { donorName: '', email: '', amount: '', channel: '', otherChannel: '', reference: '', screenshot: '', website: '' }
+const OTHER = 'other-channel'
 
-function check(form, driveId) {
+function check(form, driveId, channel) {
   const errors = {}
   if (!driveId) errors.driveId = 'Choose what you are donating to.'
   if (!(Number(form.amount) > 0)) errors.amount = 'Enter the amount you sent.'
+  if (!channel) errors.channel = 'Choose how you sent the payment.'
+  if (channel === OTHER && !form.otherChannel.trim()) errors.otherChannel = 'Enter the payment channel you used.'
   if (!form.reference.trim()) errors.reference = 'Enter the reference number from your payment.'
   if (!form.screenshot) errors.screenshot = 'Add a screenshot of your payment.'
   if (!form.donorName.trim()) errors.donorName = 'Enter your name.'
-  if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = 'Check your email address.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = 'Enter a valid email address.'
   return errors
 }
 
@@ -31,6 +34,10 @@ export default function Donate({ data, fresh, preselected }) {
   const formRef = useRef(null)
   const drive = open.find((d) => d.id === driveId)
 
+  const channels = [...new Set((drive?.payments || []).map((p) => p.method))]
+  // A channel picked for another drive does not carry over.
+  const channel = form.channel === OTHER || channels.includes(form.channel) ? form.channel : ''
+
   useEffect(() => { if (preselected) setDriveId(preselected) }, [preselected])
 
   const update = (key, value) => {
@@ -41,7 +48,7 @@ export default function Donate({ data, fresh, preselected }) {
 
   const submit = async (e) => {
     e.preventDefault()
-    const found = check(form, drive?.id)
+    const found = check(form, drive?.id, channel)
     setErrors(found)
     setProblem('')
     if (Object.keys(found).length) {
@@ -50,8 +57,10 @@ export default function Donate({ data, fresh, preselected }) {
     }
     setSending(true)
     try {
-      const { tracking } = await post('donate', { ...form, driveId: drive.id, requestId: requestId.current })
-      setReceipt({ tracking, drive: drive.name, amount: form.amount, email: form.email, date: new Date().toISOString() })
+      const { otherChannel, ...entry } = form
+      const sentWith = channel === OTHER ? otherChannel.trim() : channel
+      const { tracking, emailed } = await post('donate', { ...entry, channel: sentWith, driveId: drive.id, requestId: requestId.current })
+      setReceipt({ tracking, emailed, drive: drive.name, amount: form.amount, channel: sentWith, email: form.email.trim(), date: new Date().toISOString() })
       scrollTo(0, 0)
     } catch (err) {
       setProblem(err.message)
@@ -77,10 +86,14 @@ export default function Donate({ data, fresh, preselected }) {
           <dl>
             <div><dt>Drive</dt><dd>{receipt.drive}</dd></div>
             <div><dt>Amount declared</dt><dd>{formatMoney(receipt.amount, settings.currency)}</dd></div>
+            <div><dt>Payment channel</dt><dd>{receipt.channel}</dd></div>
             <div><dt>Date</dt><dd>{formatDate(receipt.date)}</dd></div>
           </dl>
         </div>
-        <p>Save this number: you need it to check your donation.</p>
+        {isDemo && <p>On the live site, a confirmation with these details is also emailed to the donor.</p>}
+        {receipt.emailed === true && <p>We sent a confirmation to {receipt.email}. If you do not see it, check your spam folder.</p>}
+        {receipt.emailed === false && <p>We could not send the confirmation email, so save this number: you need it to check your donation.</p>}
+        {!isDemo && receipt.emailed === undefined && <p>Save this number: you need it to check your donation.</p>}
         <div className="actions">
           <CopyButton text={receipt.tracking}>Copy number</CopyButton>
           <Link className="button button-quiet" to={`/track?number=${receipt.tracking}`}>Check status</Link>
@@ -130,6 +143,18 @@ export default function Donate({ data, fresh, preselected }) {
         <Field label={`Amount sent (${settings.currency})`} error={errors.amount}>
           <input type="number" inputMode="decimal" min="0" step="0.01" {...input('amount')} />
         </Field>
+        <Field label="Payment channel" hint={drive ? 'The wallet or bank you sent the payment with.' : 'Choose a drive first.'} error={errors.channel}>
+          <select value={channel} disabled={!drive} onChange={(e) => update('channel', e.target.value)}>
+            <option value="" disabled>Choose a channel</option>
+            {channels.map((c) => <option key={c} value={c}>{c}</option>)}
+            <option value={OTHER}>Other</option>
+          </select>
+        </Field>
+        {channel === OTHER && (
+          <Field label="Which channel?" error={errors.otherChannel}>
+            <input type="text" maxLength="60" autoComplete="off" {...input('otherChannel')} />
+          </Field>
+        )}
         <Field label="Payment reference number" hint="You can find it on your payment confirmation." error={errors.reference}>
           <input type="text" maxLength="80" autoComplete="off" {...input('reference')} />
         </Field>
@@ -141,7 +166,7 @@ export default function Donate({ data, fresh, preselected }) {
       <fieldset>
         <legend>3. Your details</legend>
         <Field label="Name" error={errors.donorName}><input type="text" maxLength="100" autoComplete="name" {...input('donorName')} /></Field>
-        <Field label="Email (optional)" hint="We send your tracking number and the result of the check here." error={errors.email}>
+        <Field label="Email" hint="We send a confirmation of your entry and the result of the check here." error={errors.email}>
           <input type="email" maxLength="200" autoComplete="email" {...input('email')} />
         </Field>
         <input className="trap" tabIndex="-1" autoComplete="off" aria-hidden="true" name="website" {...input('website')} />

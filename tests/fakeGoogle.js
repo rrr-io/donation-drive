@@ -14,7 +14,7 @@ export function startScript() {
   const cache = new Map()
   const mails = []
   const tokens = {}
-  const clock = { reads: 0 }
+  const clock = { reads: 0, quota: 100 }
 
   class Sheet {
     constructor(name) { this.name = name; this.cells = []; this.id = nextId++; this.formulas = [] }
@@ -78,7 +78,7 @@ export function startScript() {
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     SpreadsheetApp: { create: newBook, openById: (id) => books.get(id), flush() {} },
     DriveApp: { createFolder: newFolder, getFolderById: (id) => folders.get(id), getFileById: (id) => { if (!files.has(id)) throw new Error('no file'); return files.get(id) } },
-    MailApp: { getRemainingDailyQuota: () => 100, sendEmail: (m) => mails.push(m) },
+    MailApp: { getRemainingDailyQuota: () => clock.quota, sendEmail: (m) => mails.push(m) },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'Owner@Example.com' }) },
     Utilities: {
       DigestAlgorithm: { SHA_256: 'sha256' }, getUuid: randomUUID,
@@ -104,7 +104,7 @@ export function startScript() {
   props.GOOGLE_CLIENT_ID = 'client-id'
   props.SITE_URL = 'https://donations.example/'
   return {
-    context, props, files, books, mails, cache, signIn,
+    context, props, files, books, mails, cache, clock, signIn,
     post: (action, data, token) => JSON.parse(context.doPost({ postData: { contents: JSON.stringify({ action, data, token }) } }).body),
     get: (parameter) => JSON.parse(context.doGet({ parameter }).body)
   }
