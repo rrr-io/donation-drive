@@ -1,0 +1,25 @@
+# Add this block to /srv/caddy/Caddyfile on rio-server, then reload Caddy:
+#   docker exec caddy caddy validate --config /etc/caddy/Caddyfile
+#   docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+# (/srv is mounted at the same path inside the caddy container.)
+
+donation-drive.rrriooo.com {
+	root * /srv/donation-drive
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Content-Security-Policy "frame-ancestors 'none'"
+	}
+
+	# Vite fingerprints everything in /assets: cache it for a year.
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	# Every page is index.html and must be fresh so a deploy shows up straight away.
+	@html not path /assets/*
+	header @html Cache-Control "no-cache"
+
+	try_files {path} /index.html
+	file_server
+}
