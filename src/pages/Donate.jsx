@@ -98,11 +98,11 @@ export default function Donate({ data, fresh, preselected }) {
     <form className="donate" onSubmit={submit} noValidate ref={formRef}>
       <div className="page-head">
         <h1>Donate</h1>
-        <p className="lead">Send your payment first, then tell us about it here.</p>
+        <p className="lead">Pay first, then send us the details so an admin can verify them.</p>
       </div>
 
       <fieldset>
-        <legend>Choose a drive and pay</legend>
+        <legend>1. Choose a drive and pay</legend>
         <Field label="Drive" error={errors.driveId}>
           <select value={drive ? driveId : ''} onChange={(e) => { setDriveId(e.target.value); setErrors({ ...errors, driveId: '' }) }}>
             <option value="" disabled>Choose a drive</option>
@@ -126,7 +126,7 @@ export default function Donate({ data, fresh, preselected }) {
       </fieldset>
 
       <fieldset>
-        <legend>Payment details</legend>
+        <legend>2. Tell us about the payment</legend>
         <Field label={`Amount sent (${settings.currency})`} error={errors.amount}>
           <input type="number" inputMode="decimal" min="0" step="0.01" {...input('amount')} />
         </Field>
@@ -139,7 +139,7 @@ export default function Donate({ data, fresh, preselected }) {
       </fieldset>
 
       <fieldset>
-        <legend>About you</legend>
+        <legend>3. Your details</legend>
         <Field label="Name" error={errors.donorName}><input type="text" maxLength="100" autoComplete="name" {...input('donorName')} /></Field>
         <Field label="Email (optional)" hint="We send your tracking number and the result of the check here." error={errors.email}>
           <input type="email" maxLength="200" autoComplete="email" {...input('email')} />

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { filterDonations, sum, totalsByDrive } from '../src/lib/ledger.js'
 import { toCsv } from '../src/lib/csv.js'
+import { DEFAULT_SETTINGS } from '../src/lib/defaults.js'
+import { startScript } from './fakeGoogle.js'
 import { contrast, contrastProblems, readableOn } from '../src/lib/theme.js'
 
 const rows = [
@@ -31,4 +33,9 @@ it('picks readable text and reports weak contrast', () => {
   expect(readableOn('#0E4B5A')).toBe('#FFFFFF')
   expect(readableOn('#5CC9BE')).toBe('#000000')
   expect(contrastProblems({ colorText: '#cccccc', colorBackground: '#ffffff', colorSurface: '#ffffff', colorPrimary: '#000000' })).toHaveLength(2)
+})
+
+it('the site and the script start from the same readable defaults', () => {
+  expect(startScript().get({ action: 'public' }).data.settings).toEqual(DEFAULT_SETTINGS)
+  expect(contrastProblems(DEFAULT_SETTINGS)).toEqual([])
 })

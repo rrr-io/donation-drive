@@ -44,7 +44,7 @@ function SignIn({ clientId, fresh, onToken, message }) {
   )
 }
 
-const TABS = { donations: ['Donations', Donations], drives: ['Drives', Drives], appearance: ['Appearance', Appearance], team: ['Team and activity', Team] }
+const TABS = { donations: ['Donations', Donations], drives: ['Drives', Drives], appearance: ['Appearance', Appearance], team: ['Team', Team] }
 
 export default function Admin({ data, fresh, refresh }) {
   const [token, setToken] = useState(readToken)

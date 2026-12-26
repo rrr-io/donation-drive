@@ -1,22 +1,10 @@
 // Stand-in for the Apps Script while VITE_API_URL is empty. Everything lives in memory.
-
-const settings = {
-  siteName: 'ENCODE',
-  headline: 'Every verified donation, in the open',
-  intro: 'Each amount below was checked by an admin against the payment we received.',
-  thankYou: 'Thank you for your donation. An admin will check the payment before it is added to the totals.',
-  footer: '',
-  privacyNote: 'Your name, email and screenshot are only visible to the admins who verify donations.',
-  announcement: '',
-  currency: '₱', logo: '', headerImage: '', headerAlign: 'left',
-  colorPrimary: '#0E4B5A', colorAccent: '#5CC9BE', colorBackground: '#EFF7F6', colorSurface: '#FFFFFF', colorText: '#12282D',
-  fontHeading: 'Gabarito', fontBody: 'Figtree', corners: 'soft', links: []
-}
+import { DEFAULT_SETTINGS } from '../lib/defaults.js'
 
 export function createDemo() {
   const placeholder = [{ method: 'Example wallet', details: 'Demo only. Your payment details go here.', qr: '' }]
   const state = {
-    settings: { ...settings },
+    settings: { ...DEFAULT_SETTINGS },
     drives: [
       { id: 'comeback', name: 'Comeback Funds', description: 'Streaming, albums and voting for the next comeback.', goal: 20000, state: 'open', payments: placeholder },
       { id: 'general', name: 'General Donations', description: 'Used wherever it is needed most.', goal: null, state: 'open', payments: placeholder },

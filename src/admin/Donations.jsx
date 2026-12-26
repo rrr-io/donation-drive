@@ -93,8 +93,12 @@ export default function Donations({ data, admin, setAdmin, call, reload, refresh
 
   return (
     <>
+      <div className="segments" role="group" aria-label="Status">
+        {Object.entries(VIEWS).map(([k, label]) => (
+          <button key={k} aria-pressed={view === k} onClick={() => { setView(k); setOpen(''); setDone('') }}>{label} <span>{k === 'all' ? admin.donations.length : admin.donations.filter((d) => d.status === k).length}</span></button>
+        ))}
+      </div>
       <div className="filters">
-        <label>Status<select value={view} onChange={(e) => setView(e.target.value)}>{Object.entries(VIEWS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         <label>Drive<select value={driveId} onChange={(e) => setDriveId(e.target.value)}><option value="">All drives</option>{drives.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
         <label>Search<input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Number, name or reference" /></label>
         <div className="actions">

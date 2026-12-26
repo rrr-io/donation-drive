@@ -1,12 +1,9 @@
 import React, { useEffect, useState } from 'react'
+import { DEFAULT_LOOK } from '../lib/defaults.js'
 import { contrastProblems, FONTS, loadFonts, themeVars } from '../lib/theme.js'
 import { Asset, Field, ImageInput, Notice } from '../components/ui.jsx'
 
-const LOOK = {
-  headerAlign: 'left', colorPrimary: '#0E4B5A', colorAccent: '#5CC9BE', colorBackground: '#EFF7F6', colorSurface: '#FFFFFF', colorText: '#12282D',
-  fontHeading: 'Gabarito', fontBody: 'Figtree', corners: 'soft'
-}
-const COLORS = { colorPrimary: 'Main color', colorAccent: 'Accent', colorBackground: 'Background', colorSurface: 'Panels', colorText: 'Text' }
+const COLORS = { colorPrimary: 'Main color', colorAccent: 'Highlight', colorBackground: 'Background', colorSurface: 'Panels', colorText: 'Text' }
 const HEX = /^#[0-9a-f]{6}$/i
 
 function ColorField({ label, value, onChange }) {
@@ -32,8 +29,7 @@ function Preview({ s }) {
       <div className="preview-body">
         <h2>{s.headline}</h2>
         <p>{s.intro}</p>
-        <div className="split"><span style={{ flexGrow: 6, background: 'var(--primary)' }} /><span style={{ flexGrow: 3, background: 'color-mix(in oklab, var(--primary), var(--accent))' }} /><span style={{ flexGrow: 2, background: 'var(--accent)' }} /></div>
-        <div className="receipt"><p>Tracking number</p><p className="receipt-number">EN-123456789</p></div>
+        <div className="receipt"><p className="receipt-number">EN-123456789</p><dl><div><dt>Verified amount</dt><dd>{s.currency}500</dd></div></dl></div>
       </div>
     </div>
   )
@@ -80,22 +76,22 @@ export default function Appearance({ data, call, refresh }) {
   return (
     <form className="appearance" onSubmit={save} noValidate>
       <div className="appearance-fields">
-        <fieldset><legend>Identity</legend>
+        <details name="appearance" open><summary>Identity</summary>
           <Field label="Site name"><input type="text" maxLength="60" {...bind('siteName')} /></Field>
           {picture('logo', 'Logo', { keepSharp: true, maxSide: 512 })}
           {picture('headerImage', 'Header image', { maxSide: 1800 })}
           <Field label="Header layout"><select {...bind('headerAlign')}><option value="left">Name on the left</option><option value="center">Centered</option></select></Field>
-        </fieldset>
-        <fieldset><legend>Colors</legend>
+        </details>
+        <details name="appearance"><summary>Colors</summary>
           <div className="colors">{Object.entries(COLORS).map(([k, label]) => <ColorField key={k} label={label} value={s[k]} onChange={(v) => set(k, v)} />)}</div>
           {problems.map((p) => <Notice key={p} kind="warning">{p}</Notice>)}
-        </fieldset>
-        <fieldset><legend>Type and shape</legend>
+        </details>
+        <details name="appearance"><summary>Type and shape</summary>
           <Field label="Heading font"><select {...bind('fontHeading')}>{FONTS.map((f) => <option key={f}>{f}</option>)}</select></Field>
           <Field label="Text font"><select {...bind('fontBody')}>{FONTS.map((f) => <option key={f}>{f}</option>)}</select></Field>
           <Field label="Corners"><select {...bind('corners')}><option value="square">Square</option><option value="soft">Soft</option><option value="round">Round</option></select></Field>
-        </fieldset>
-        <fieldset><legend>Words</legend>
+        </details>
+        <details name="appearance"><summary>Words</summary>
           <Field label="Headline"><input type="text" maxLength="120" {...bind('headline')} /></Field>
           <Field label="Introduction"><textarea rows="3" maxLength="400" {...bind('intro')} /></Field>
           <Field label="Announcement" hint="A strip at the top of every page. Leave empty to hide it."><input type="text" maxLength="200" {...bind('announcement')} /></Field>
@@ -103,8 +99,8 @@ export default function Appearance({ data, call, refresh }) {
           <Field label="Privacy note on the form"><textarea rows="3" maxLength="400" {...bind('privacyNote')} /></Field>
           <Field label="Footer"><textarea rows="2" maxLength="300" {...bind('footer')} /></Field>
           <Field label="Currency symbol"><input type="text" maxLength="5" {...bind('currency')} /></Field>
-        </fieldset>
-        <fieldset><legend>Footer links</legend>
+        </details>
+        <details name="appearance"><summary>Footer links</summary>
           {s.links.map((l, i) => (
             <div className="link-edit" key={i}>
               <Field label="Name"><input type="text" maxLength="40" value={l.label} onChange={(e) => setLink(i, { label: e.target.value })} /></Field>
@@ -113,7 +109,7 @@ export default function Appearance({ data, call, refresh }) {
             </div>
           ))}
           {s.links.length < 8 && <button type="button" className="button button-quiet" onClick={() => set('links', [...s.links, { label: '', url: '' }])}>Add link</button>}
-        </fieldset>
+        </details>
       </div>
       <aside>
         <Preview s={s} />
@@ -121,7 +117,7 @@ export default function Appearance({ data, call, refresh }) {
         <div className="actions">
           <button className="button" disabled={busy || !dirty}>{busy ? 'Saving' : 'Save appearance'}</button>
           {dirty && <button type="button" className="button button-quiet" onClick={() => setS(saved)}>Undo changes</button>}
-          <button type="button" className="button button-quiet" onClick={() => setS({ ...s, ...LOOK })}>Use default look</button>
+          <button type="button" className="button button-quiet" onClick={() => setS({ ...s, ...DEFAULT_LOOK })}>Use default look</button>
         </div>
       </aside>
     </form>

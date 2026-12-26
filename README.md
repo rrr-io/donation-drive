@@ -22,7 +22,8 @@ Without `VITE_API_URL` the site is a demo: every page works, including `/admin`,
 
 ## Layout
 
-- `src/pages/`: donations, form, tracking, admin shell
+- `src/pages/`: overview, donations, form, tracking, admin shell
+- `src/lib/defaults.js`: the look of a new site; `apps-script/Settings.js` holds the same values
 - `src/admin/`: review queue, drives, appearance, team
 - `src/api/`: `client.js` talks to the script, `demo.js` stands in for it
 - `apps-script/`: the Google side. `Http.js` is the entry point, `Repository.js` the only file that touches the sheet

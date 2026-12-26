@@ -14,7 +14,8 @@ export function Header({ settings, path }) {
           <span>{settings.siteName}</span>
         </Link>
         <nav aria-label="Main">
-          {item('/', 'Donations')}
+          {item('/', 'Overview')}
+          {item('/donations', 'Donations')}
           {item('/track', 'Track')}
           <Link to="/donate" className="button" aria-current={path === '/donate' ? 'page' : undefined}>Donate</Link>
         </nav>

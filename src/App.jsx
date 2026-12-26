@@ -4,7 +4,8 @@ import { loadFonts, themeVars } from './lib/theme.js'
 import { Link, useRoute } from './lib/router.jsx'
 import Shell from './components/Shell.jsx'
 import { Notice } from './components/ui.jsx'
-import Home from './pages/Home.jsx'
+import Overview from './pages/Overview.jsx'
+import Donations from './pages/Donations.jsx'
 import Donate from './pages/Donate.jsx'
 import Track from './pages/Track.jsx'
 
@@ -49,7 +50,8 @@ export default function App() {
   if (!data) return <main className="wrap splash">{retry || <p role="status">Loading donations</p>}</main>
 
   const page = {
-    '/': <Home data={data} fresh={fresh} />,
+    '/': <Overview data={data} fresh={fresh} />,
+    '/donations': <Donations data={data} initialDrive={query.get('drive')} />,
     '/donate': <Donate data={data} fresh={fresh} preselected={query.get('drive')} />,
     '/track': <Track settings={settings} initial={query.get('number')} />,
     '/admin': <Suspense fallback={<p role="status">Loading admin</p>}><Admin data={data} fresh={fresh} refresh={refresh} /></Suspense>
@@ -57,7 +59,7 @@ export default function App() {
   return (
     <Shell settings={settings} path={path}>
       {retry}
-      {page || <section className="page-head"><h1>Page not found</h1><p><Link to="/">See the donations</Link></p></section>}
+      {page || <section className="page-head"><h1>Page not found</h1><p><Link to="/">Go to the overview</Link></p></section>}
     </Shell>
   )
 }

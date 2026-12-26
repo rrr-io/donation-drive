@@ -1,4 +1,4 @@
-export const FONTS = ['Gabarito', 'Figtree', 'Bricolage Grotesque', 'Outfit', 'Nunito', 'Quicksand', 'Poppins', 'Montserrat', 'Work Sans',
+export const FONTS = ['Public Sans', 'Inter', 'Gabarito', 'Figtree', 'Bricolage Grotesque', 'Outfit', 'Nunito', 'Quicksand', 'Poppins', 'Montserrat', 'Work Sans',
   'Archivo', 'Space Grotesk', 'Syne', 'Unbounded', 'Fraunces', 'Playfair Display', 'Lora', 'Cormorant Garamond', 'Noto Sans KR']
 
 const channel = (v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
@@ -22,7 +22,7 @@ export function contrastProblems(s) {
   return out
 }
 
-const RADIUS = { square: ['0px', '0px'], soft: ['8px', '14px'], round: ['22px', '26px'] }
+const RADIUS = { square: ['0px', '0px'], soft: ['5px', '8px'], round: ['22px', '20px'] }
 
 export function themeVars(s) {
   const [control, panel] = RADIUS[s.corners] || RADIUS.soft
@@ -52,7 +52,3 @@ export function loadFonts(...names) {
     document.head.append(link)
   }
 }
-
-// One tint per drive, stepping from the main color to the accent.
-export const driveColor = (i, count) =>
-  `color-mix(in oklab, var(--primary) ${count < 2 ? 100 : Math.round(100 - (i * 100) / (count - 1))}%, var(--accent))`
