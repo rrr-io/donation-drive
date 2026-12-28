@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS = {
   intro: 'Every amount on this site was checked by an admin against the payment received.',
   thankYou: 'Thank you. An admin will check your payment before it is added to the totals.',
   footer: '',
+  contactEmail: '',
   privacyNote: 'Your name, email and screenshot are only visible to the admins who verify donations.',
   announcement: '',
   currency: '₱',

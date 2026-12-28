@@ -36,6 +36,7 @@ export default function Shell({ settings, path, children }) {
           {settings.footer && <p>{settings.footer}</p>}
           <ul>
             {settings.links.map((l) => <li key={l.url + l.label}><a href={l.url} target="_blank" rel="noreferrer">{l.label}</a></li>)}
+            <li><Link to="/privacy">Privacy</Link></li>
             <li><Link to="/admin">Admin</Link></li>
           </ul>
         </div>

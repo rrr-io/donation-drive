@@ -8,6 +8,7 @@ import Overview from './pages/Overview.jsx'
 import Donations from './pages/Donations.jsx'
 import Donate from './pages/Donate.jsx'
 import Track from './pages/Track.jsx'
+import Privacy from './pages/Privacy.jsx'
 
 const Admin = lazy(() => import('./pages/Admin.jsx'))
 const KEY = 'public-data'
@@ -53,6 +54,7 @@ export default function App() {
     '/': <Overview data={data} fresh={fresh} />,
     '/donations': <Donations data={data} initialDrive={query.get('drive')} />,
     '/donate': <Donate data={data} fresh={fresh} preselected={query.get('drive')} />,
+    '/privacy': <Privacy settings={settings} />,
     '/track': <Track settings={settings} initial={query.get('number')} />,
     '/admin': <Suspense fallback={<p role="status">Loading admin</p>}><Admin data={data} fresh={fresh} refresh={refresh} /></Suspense>
   }[path]

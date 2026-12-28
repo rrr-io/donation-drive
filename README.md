@@ -35,7 +35,7 @@ Never edit the script in the Google editor: the next deploy overwrites it.
 
 Push to `main`: tests, build, then `rsync` of `dist/` to `/srv/donation-drive/`. It needs the usual `SSH_HOST`, `SSH_USER` and `SSH_KEY` secrets.
 
-Once only: point the DNS of `donation-drive.rrriooo.com` to the server and add the block in `deploy/Caddyfile` to `/srv/caddy/Caddyfile`. For another hostname, change it there, in `SITE_URL` and in the OAuth client below.
+Once only: point the DNS of `donate.enhypenvoting.com` to the server and add the block in `deploy/Caddyfile` to `/srv/caddy/Caddyfile`. For another hostname, change it there, in `SITE_URL` and in the OAuth client below.
 
 The site is now online as a demo. Continue below to connect the real data.
 
@@ -57,8 +57,8 @@ Do all of this signed in with the project's Google account, ideally in its own C
    ```
 
 4. **Run `setup`.** Reload the script editor, open `Setup.gs`, choose `setup` and press Run. Google warns that the app is not verified, because it is your own: Advanced, then Go to the project. This creates the sheet, the Drive folders and the first owner.
-5. **Create the sign-in client** at https://console.cloud.google.com: new project, configure the consent screen (External, then publish the app), and create an OAuth client of type Web application. Authorized JavaScript origins: `https://donation-drive.rrriooo.com`, `http://localhost`, `http://localhost:5173`.
-6. **Add two script properties** in Project Settings: `GOOGLE_CLIENT_ID` (from step 5) and `SITE_URL` (`https://donation-drive.rrriooo.com`).
+5. **Create the sign-in client** at https://console.cloud.google.com: new project, configure the consent screen (External; home page is the site, privacy policy is `/privacy`; then publish the app), and create an OAuth client of type Web application. Authorized JavaScript origins: `https://donate.enhypenvoting.com`, `http://localhost`, `http://localhost:5173`.
+6. **Add two script properties** in Project Settings: `GOOGLE_CLIENT_ID` (from step 5) and `SITE_URL` (`https://donate.enhypenvoting.com`).
 7. **Create the deployment:** `npm run script:create-deployment`. The web app URL is `https://script.google.com/macros/s/DEPLOYMENT_ID/exec`. Opened in a private window it should show JSON with `"ok":true`.
 8. **Tell GitHub** (Settings, Secrets and variables, Actions):
 

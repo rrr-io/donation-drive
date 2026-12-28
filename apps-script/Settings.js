@@ -6,6 +6,7 @@ var DEFAULT_SETTINGS = {
   intro: 'Every amount on this site was checked by an admin against the payment received.',
   thankYou: 'Thank you. An admin will check your payment before it is added to the totals.',
   footer: '',
+  contactEmail: '',
   privacyNote: 'Your name, email and screenshot are only visible to the admins who verify donations.',
   announcement: '',
   currency: '₱',
@@ -38,6 +39,11 @@ function getSettings() {
 
 function cleanSetting(key, value) {
   if (SETTING_LENGTHS[key]) return text(value, SETTING_LENGTHS[key]);
+  if (key === 'contactEmail') {
+    var email = text(value, 200);
+    if (email && !isEmail(email)) throw new AppError('INVALID', 'Enter a valid contact email.');
+    return email;
+  }
   if (/^color/.test(key)) {
     if (!/^#[0-9a-f]{6}$/i.test(String(value))) throw new AppError('INVALID', 'Colors must look like #1A2B3C.');
     return value;

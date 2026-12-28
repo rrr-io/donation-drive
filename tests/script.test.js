@@ -145,6 +145,8 @@ describe('drives and appearance', () => {
   it('refuses unsafe settings', () => {
     const save = (settings) => s.post('admin.saveSettings', { settings }, owner)
     expect(save({ colorPrimary: 'red;}' }).ok).toBe(false)
+    expect(save({ contactEmail: 'nope' }).ok).toBe(false)
+    expect(save({ contactEmail: 'help@example.com' }).data.contactEmail).toBe('help@example.com')
     expect(save({ fontBody: '");x' }).ok).toBe(false)
     expect(save({ links: [{ label: 'x', url: 'javascript:alert(1)' }] }).data.links).toEqual([])
     expect(save({ headline: 'Hello', colorPrimary: '#112233' }).data).toMatchObject({ headline: 'Hello', colorPrimary: '#112233' })

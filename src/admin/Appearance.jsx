@@ -97,6 +97,7 @@ export default function Appearance({ data, call, refresh }) {
           <Field label="Announcement" hint="A strip at the top of every page. Leave empty to hide it."><input type="text" maxLength="200" {...bind('announcement')} /></Field>
           <Field label="Message after donating"><textarea rows="3" maxLength="400" {...bind('thankYou')} /></Field>
           <Field label="Privacy note on the form"><textarea rows="3" maxLength="400" {...bind('privacyNote')} /></Field>
+          <Field label="Contact email" hint="Shown on the Privacy page, for questions and requests to delete data."><input type="email" maxLength="200" value={s.contactEmail || ''} onChange={(e) => set('contactEmail', e.target.value)} /></Field>
           <Field label="Footer"><textarea rows="2" maxLength="300" {...bind('footer')} /></Field>
           <Field label="Currency symbol"><input type="text" maxLength="5" {...bind('currency')} /></Field>
         </details>

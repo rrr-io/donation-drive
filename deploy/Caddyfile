@@ -1,9 +1,14 @@
-# Add this block to /srv/caddy/Caddyfile on rio-server, then reload Caddy:
+# Add these blocks to /srv/caddy/Caddyfile on rio-server, then reload Caddy:
 #   docker exec caddy caddy validate --config /etc/caddy/Caddyfile
 #   docker exec caddy caddy reload --config /etc/caddy/Caddyfile
 # (/srv is mounted at the same path inside the caddy container.)
 
+# Links to the first address keep working.
 donation-drive.rrriooo.com {
+	redir https://donate.enhypenvoting.com{uri} permanent
+}
+
+donate.enhypenvoting.com {
 	root * /srv/donation-drive
 	encode zstd gzip
 

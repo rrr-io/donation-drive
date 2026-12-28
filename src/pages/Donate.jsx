@@ -170,7 +170,7 @@ export default function Donate({ data, fresh, preselected }) {
           <input type="email" maxLength="200" autoComplete="email" {...input('email')} />
         </Field>
         <input className="trap" tabIndex="-1" autoComplete="off" aria-hidden="true" name="website" {...input('website')} />
-        <p className="hint">{settings.privacyNote}</p>
+        <p className="hint">{settings.privacyNote} <a href="/privacy" target="_blank">Read more about privacy</a></p>
       </fieldset>
 
       {problem && <Notice kind="error">{problem}</Notice>}
