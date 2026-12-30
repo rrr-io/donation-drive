@@ -202,6 +202,11 @@ summary { padding: 0.9rem 0; font-weight: 600; font-size: 1.0625rem; cursor: poi
 summary::-webkit-details-marker { display: none; }
 summary::after { content: ""; width: 0.5rem; height: 0.5rem; margin-right: 0.4rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 details[open] > summary::after { transform: rotate(-135deg); }
+.placeholders { display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; margin: 0.6rem 0; }
+.placeholders code { color: var(--text); }
+.mail-preview { margin-top: 1.25rem; padding: 1rem 1.25rem; background: var(--surface); border-radius: var(--radius-panel); overflow-wrap: anywhere; }
+.mail-preview strong { display: block; margin: 0.75rem 0 0.5rem; font-weight: 600; }
+.mail-preview > p:last-child { white-space: pre-line; }
 .appearance aside { position: sticky; top: 1rem; }
 .appearance aside .actions { margin-top: 1rem; }
 .colors { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0 1rem; }

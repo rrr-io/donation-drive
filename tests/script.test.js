@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { randomUUID } from 'node:crypto'
+import { composeMail, SAMPLE } from '../src/lib/emails.js'
+import { DEFAULT_SETTINGS } from '../src/lib/defaults.js'
 import { startScript } from './fakeGoogle.js'
 
 const PNG = `data:image/png;base64,${Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 1, 2, 3]).toString('base64')}`
@@ -156,5 +158,29 @@ describe('drives and appearance', () => {
     const data = { rows: Array.from({ length: 6000 }, (_, i) => ({ tracking: `EN-${i}`, amount: i })) }
     s.context.writePublicCache(data)
     expect(JSON.stringify(s.context.readPublicCache())).toBe(JSON.stringify(data))
+  })
+})
+
+describe('email texts', () => {
+  const save = (emails, more = {}) => s.post('admin.saveSettings', { settings: { emails, ...more } }, owner)
+  const custom = (over) => ({ ...DEFAULT_SETTINGS.emails, ...over })
+
+  it('sends the edited text and always adds the details and the link', () => {
+    expect(save(custom({ received: { subject: 'Salamat, {name}!', body: 'Got {amount} for {drive}.' } }), { contactEmail: 'help@example.com' }).ok).toBe(true)
+    const { tracking } = s.post('donate', form({ donorName: 'Mina {amount}' })).data
+    expect(s.mails[0].body.endsWith('\n\nENCODE GLOBAL')).toBe(true)
+    expect(s.mails[0]).toMatchObject({ name: 'ENCODE GLOBAL', subject: 'Salamat, Mina {amount}!', replyTo: 'help@example.com' })
+    for (const part of ['Got ₱5000 for Comeback Funds.', `Tracking number: ${tracking}`, 'Payment channel: GCash', `https://donations.example/track?number=${tracking}`]) expect(s.mails[0].body).toContain(part)
+  })
+  it('refuses a misspelled placeholder and restores empty texts', () => {
+    expect(save(custom({ verified: { subject: 'Hi', body: 'Dear {nmae}' } })).message).toContain('{nmae}')
+    expect(save(custom({ verified: { subject: '', body: ' ' } })).data.emails).toEqual(DEFAULT_SETTINGS.emails)
+  })
+  it('still greets a donor whose name is left out', () => {
+    s.post('donate', form({ donorName: 'evil.example' }))
+    expect(s.mails[0].body.startsWith('Hi,\n')).toBe(true)
+  })
+  it.each(['received', 'verified', 'rejected'])('previews the %s email exactly as it is sent', (kind) => {
+    expect(composeMail(kind, SAMPLE, DEFAULT_SETTINGS, 'https://x.example')).toEqual({ ...s.context.composeMail(kind, SAMPLE, DEFAULT_SETTINGS, 'https://x.example') })
   })
 })

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
-import { DEFAULT_LOOK } from '../lib/defaults.js'
+import { DEFAULT_LOOK, DEFAULT_SETTINGS } from '../lib/defaults.js'
 import { contrastProblems, FONTS, loadFonts, themeVars } from '../lib/theme.js'
+import EmailEditor from './EmailEditor.jsx'
 import { Asset, Field, ImageInput, Notice } from '../components/ui.jsx'
 
 const COLORS = { colorPrimary: 'Main color', colorAccent: 'Highlight', colorBackground: 'Background', colorSurface: 'Panels', colorText: 'Text' }
@@ -35,9 +36,15 @@ function Preview({ s }) {
   )
 }
 
-export default function Appearance({ data, call, refresh }) {
-  const [s, setS] = useState(data.settings)
-  const [saved, setSaved] = useState(data.settings)
+// Edits start from the current settings, never from the copy this browser remembers from the last visit.
+export default function Appearance(props) {
+  if (!props.fresh) return <p role="status">Loading the current settings</p>
+  return <Editor {...props} />
+}
+
+function Editor({ data, call, refresh }) {
+  const [saved, setSaved] = useState({ ...DEFAULT_SETTINGS, ...data.settings })
+  const [s, setS] = useState(saved)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState(null)
   const set = (key, value) => { setS((x) => ({ ...x, [key]: value })); setMessage(null) }
@@ -97,9 +104,12 @@ export default function Appearance({ data, call, refresh }) {
           <Field label="Announcement" hint="A strip at the top of every page. Leave empty to hide it."><input type="text" maxLength="200" {...bind('announcement')} /></Field>
           <Field label="Message after donating"><textarea rows="3" maxLength="400" {...bind('thankYou')} /></Field>
           <Field label="Privacy note on the form"><textarea rows="3" maxLength="400" {...bind('privacyNote')} /></Field>
-          <Field label="Contact email" hint="Shown on the Privacy page, for questions and requests to delete data."><input type="email" maxLength="200" value={s.contactEmail || ''} onChange={(e) => set('contactEmail', e.target.value)} /></Field>
+          <Field label="Contact email" hint="Shown on the Privacy page. Replies to the emails from the site go here too."><input type="email" maxLength="200" value={s.contactEmail || ''} onChange={(e) => set('contactEmail', e.target.value)} /></Field>
           <Field label="Footer"><textarea rows="2" maxLength="300" {...bind('footer')} /></Field>
           <Field label="Currency symbol"><input type="text" maxLength="5" {...bind('currency')} /></Field>
+        </details>
+        <details name="appearance"><summary>Emails</summary>
+          <EmailEditor settings={s} onChange={(emails) => set('emails', emails)} onSignature={(v) => set('emailSignature', v)} />
         </details>
         <details name="appearance"><summary>Footer links</summary>
           {s.links.map((l, i) => (

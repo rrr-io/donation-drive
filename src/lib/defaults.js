@@ -24,5 +24,20 @@ export const DEFAULT_SETTINGS = {
   logo: '',
   headerImage: '',
   links: [],
+  emailSignature: 'ENCODE GLOBAL',
+  emails: {
+    received: {
+      subject: 'We received your donation: {tracking}',
+      body: 'Hi {name},\n\nThis confirms that we received your donation details.\n\nThis is not yet a confirmation of the payment. An admin will check it, and it is added to the public totals once verified.'
+    },
+    verified: {
+      subject: 'Your donation is verified: {tracking}',
+      body: 'Hi {name},\n\nWe confirmed {amount} for {drive}. It now counts toward the public totals. Thank you!'
+    },
+    rejected: {
+      subject: 'We could not verify your donation: {tracking}',
+      body: 'Hi {name},\n\nWe could not match your donation with a payment we received, so it is not in the totals. If you think this is a mistake, contact us with your tracking number.'
+    }
+  },
   ...DEFAULT_LOOK
 }

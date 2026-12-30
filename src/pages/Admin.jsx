@@ -85,7 +85,7 @@ export default function Admin({ data, fresh, refresh }) {
           <button key={key} aria-pressed={tab === key} onClick={() => setTab(key)}>{label}{key === 'donations' && waiting > 0 && <span className="count">{waiting}</span>}</button>
         ))}
       </div>
-      <Panel data={data} admin={admin} setAdmin={setAdmin} call={call} reload={load} refresh={refresh} />
+      <Panel data={data} fresh={fresh} admin={admin} setAdmin={setAdmin} call={call} reload={load} refresh={refresh} />
     </section>
   )
 }

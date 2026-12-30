@@ -27,6 +27,7 @@ Without `VITE_API_URL` the site is a demo: every page works, including `/admin`,
 - `src/admin/`: review queue, drives, appearance, team
 - `src/api/`: `client.js` talks to the script, `demo.js` stands in for it
 - `apps-script/`: the Google side. `Http.js` is the entry point, `Repository.js` the only file that touches the sheet
+- `apps-script/Mail.js` sends the emails; their words are edited in Admin > Appearance > Emails and `src/lib/emails.js` previews them
 - `tests/`: `fakeGoogle.js` runs the real `apps-script/` files against in-memory Google services
 
 Never edit the script in the Google editor: the next deploy overwrites it.

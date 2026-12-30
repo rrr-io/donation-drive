@@ -21,11 +21,26 @@ var DEFAULT_SETTINGS = {
   fontHeading: 'Public Sans',
   fontBody: 'Public Sans',
   corners: 'soft',
-  links: []
+  links: [],
+  emailSignature: 'ENCODE GLOBAL',
+  emails: {
+    received: {
+      subject: 'We received your donation: {tracking}',
+      body: 'Hi {name},\n\nThis confirms that we received your donation details.\n\nThis is not yet a confirmation of the payment. An admin will check it, and it is added to the public totals once verified.'
+    },
+    verified: {
+      subject: 'Your donation is verified: {tracking}',
+      body: 'Hi {name},\n\nWe confirmed {amount} for {drive}. It now counts toward the public totals. Thank you!'
+    },
+    rejected: {
+      subject: 'We could not verify your donation: {tracking}',
+      body: 'Hi {name},\n\nWe could not match your donation with a payment we received, so it is not in the totals. If you think this is a mistake, contact us with your tracking number.'
+    }
+  }
 };
 
 var SETTING_LENGTHS = {
-  siteName: 60, headline: 120, intro: 400, thankYou: 400, footer: 300, privacyNote: 400, announcement: 200, currency: 5
+  siteName: 60, headline: 120, intro: 400, thankYou: 400, footer: 300, privacyNote: 400, announcement: 200, currency: 5, emailSignature: 60
 };
 
 function getSettings() {
@@ -37,7 +52,27 @@ function getSettings() {
   return out;
 }
 
+var PLACEHOLDERS = ['name', 'tracking', 'amount', 'drive', 'site'];
+
+/* An empty subject or message goes back to the original text. */
+function cleanEmails(value) {
+  var out = {};
+  Object.keys(DEFAULT_SETTINGS.emails).forEach(function (kind) {
+    var original = DEFAULT_SETTINGS.emails[kind];
+    var mail = (value && value[kind]) || {};
+    out[kind] = {
+      subject: text(mail.subject, 150).replace(/\s+/g, ' ') || original.subject,
+      body: text(mail.body, 2000).replace(/\r\n?/g, '\n') || original.body
+    };
+    (out[kind].subject + out[kind].body).replace(/\{(\w*)\}/g, function (all, name) {
+      if (PLACEHOLDERS.indexOf(name) < 0) throw new AppError('INVALID', all + ' is not something the emails can fill in. Check the spelling.');
+    });
+  });
+  return out;
+}
+
 function cleanSetting(key, value) {
+  if (key === 'emails') return cleanEmails(value);
   if (SETTING_LENGTHS[key]) return text(value, SETTING_LENGTHS[key]);
   if (key === 'contactEmail') {
     var email = text(value, 200);
@@ -67,6 +102,7 @@ function adminSaveSettings(data, admin) {
   Object.keys(DEFAULT_SETTINGS).forEach(function (k) {
     if (data.settings && data.settings[k] !== undefined) clean[k] = cleanSetting(k, data.settings[k]);
   });
+  if (clean.emailSignature === '') throw new AppError('INVALID', 'The emails need a signature.');
   if (clean.siteName === '') throw new AppError('INVALID', 'The site needs a name.');
   return withLock(function () {
     var rows = readAll('Settings');
