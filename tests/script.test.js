@@ -168,7 +168,8 @@ describe('email texts', () => {
   it('sends the edited text and always adds the details and the link', () => {
     expect(save(custom({ received: { subject: 'Salamat, {name}!', body: 'Got {amount} for {drive}.' } }), { contactEmail: 'help@example.com' }).ok).toBe(true)
     const { tracking } = s.post('donate', form({ donorName: 'Mina {amount}' })).data
-    expect(s.mails[0].body.endsWith('\n\nENCODE GLOBAL')).toBe(true)
+    expect(s.mails[0].body).toContain('Comeback Funds.\n\nENCODE GLOBAL\n\nTracking number:')
+    expect(s.mails[0].body.endsWith(tracking)).toBe(true)
     expect(s.mails[0]).toMatchObject({ name: 'ENCODE GLOBAL', subject: 'Salamat, Mina {amount}!', replyTo: 'help@example.com' })
     for (const part of ['Got ₱5000 for Comeback Funds.', `Tracking number: ${tracking}`, 'Payment channel: GCash', `https://donations.example/track?number=${tracking}`]) expect(s.mails[0].body).toContain(part)
   })

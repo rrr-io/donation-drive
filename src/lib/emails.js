@@ -32,9 +32,9 @@ export function composeMail(kind, row, settings, site) {
     subject: fill(settings.emails[kind].subject, values),
     body: [
       fill(settings.emails[kind].body, values),
+      settings.emailSignature,
       details.map((d) => d.join(': ')).join('\n'),
-      `Check its status: ${site}/track?number=${row.tracking}`,
-      settings.emailSignature
+      `Check its status: ${site}/track?number=${row.tracking}`
     ].join('\n\n')
   }
 }

@@ -17,7 +17,7 @@ export default function EmailEditor({ settings, onChange, onSignature }) {
   const preview = composeMail(kind, SAMPLE, settings, location.origin)
   return (
     <>
-      <Field label="Signature" hint="Closes every email and is shown as the sender’s name."><input type="text" maxLength="60" value={settings.emailSignature} onChange={(e) => onSignature(e.target.value)} /></Field>
+      <Field label="Signature" hint="Follows your message in every email and is shown as the sender’s name."><input type="text" maxLength="60" value={settings.emailSignature} onChange={(e) => onSignature(e.target.value)} /></Field>
       <Field label="Email" hint={KINDS[kind][1]}>
         <select value={kind} onChange={(e) => setKind(e.target.value)}>{Object.entries(KINDS).map(([k, [label]]) => <option key={k} value={k}>{label}</option>)}</select>
       </Field>

@@ -49,10 +49,11 @@ function composeMail(kind, row, settings, site) {
   }
   var parts = [
     fillTemplate(settings.emails[kind].body, values),
+    /* Not last: Gmail hides an ending that is the same in every email. The link differs each time. */
+    settings.emailSignature,
     details.filter(function (d) { return d[1]; }).map(function (d) { return d[0] + ': ' + d[1]; }).join('\n')
   ];
   if (site) parts.push('Check its status: ' + site + '/track?number=' + row.tracking);
-  parts.push(settings.emailSignature);
   return { subject: fillTemplate(settings.emails[kind].subject, values), body: parts.join('\n\n') };
 }
 
